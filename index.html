@@ -1607,7 +1607,32 @@ function buscarUfPorTexto() {
         })
         .then(dados => {
           if (dados.success) {
-            logToolbox(`✅ [CONCLUÍDO em ${dados.tempo}] ${dados.log}`, "normal");
+            const listaLogs = dados.linhasLog || [];
+            
+            if (listaLogs.length > 0) {
+              listaLogs.forEach((item, index) => {
+                setTimeout(() => {
+                  const terminal = document.getElementById("toolbox-terminal");
+                  
+                  // Suporta tanto objeto { tipo, texto } quanto string simples
+                  const textoLinha = typeof item === "object" ? item.texto : item;
+                  const tipoLinha  = typeof item === "object" ? item.tipo : "log";
+                  
+                  let cor = "#00E676"; // log = verde
+                  if (tipoLinha === "warn")  cor = "#FFD600"; // warn = amarelo
+                  if (tipoLinha === "error") cor = "#FF1744"; // error = vermelho
+
+                  terminal.innerHTML += `<span style="color:${cor};">${textoLinha}</span><br>`;
+                  terminal.scrollTop = terminal.scrollHeight;
+                }, index * 40);
+              });
+            }
+
+            // Exibe a linha de conclusão logo após a cascata de logs terminar
+            setTimeout(() => {
+              logToolbox(`✅ [FINALIZADO em ${dados.tempo}]`, "sys");
+            }, listaLogs.length * 40 + 50);
+
           } else {
             logToolbox(`❌ [FALHA] ${dados.error}`, "err");
           }
