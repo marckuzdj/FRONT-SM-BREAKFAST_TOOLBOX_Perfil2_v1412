@@ -516,6 +516,23 @@
         </div>
       </div>
 
+      <!-- SESSÃO 3: CONSULTAS -->
+      <div style="margin-bottom: 1.25rem; background: #F8F8FA; padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(0,0,0,0.05);">
+        <div style="font-size: 0.75rem; font-weight: 700; color: #1565C0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">🔎 Sessão 4 — Consultas (Banco Painel)</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; align-items: end;">
+          <div>
+            <label style="display: block; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.2rem;">Fornecimento</label>
+            <input type="text" id="input-consulta-fornecimento" oninput="gerenciarCamposConsulta()" placeholder="Ex: 80123456" style="width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #D1D1D6; border-radius: 6px; font-size: 0.82rem; outline: none; transition: all 0.2s ease;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.2rem;">Romaneio</label>
+            <input type="text" id="input-consulta-romaneio" oninput="gerenciarCamposConsulta()" placeholder="Ex: 9089" style="width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #D1D1D6; border-radius: 6px; font-size: 0.82rem; outline: none; transition: all 0.2s ease;">
+          </div>
+          <button class="btn-action-sm btn-tool-exec" onclick="executarConsultaToolbox()" style="padding: 0.6rem 1.2rem; font-weight: 700; background: #1565C0; color: #FFFFFF; height: 35px;">🔍 Buscar</button>
+        </div>
+      </div>
+
+
       <!-- TERMINAL VISUAL DE LOGS DA TOOLBOX -->
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
         <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">🖥️ CONSOLE DE EXECUÇÃO EM TEMPO REAL</span>
@@ -524,6 +541,20 @@
       <div id="toolbox-terminal" class="terminal-box" style="height: 180px; margin-bottom: 0;">
         Aguardando seleção de ferramenta...
       </div>
+    </div>
+  </div>
+
+  <!-- 📋 MODAL DE RESULTADO DA CONSULTA (FORNECIMENTO / ROMANEIO) -->
+  <div id="modal-consulta-resultado" class="modal-overlay" style="z-index: 10000;">
+    <div class="modal-box" style="width: 1150px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 0.75rem;">
+        <div>
+          <h3 id="consulta-res-titulo" style="margin-bottom: 0.2rem;">📋 Resultado da Consulta</h3>
+          <span id="consulta-res-subtitulo" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;"></span>
+        </div>
+        <button onclick="document.getElementById('modal-consulta-resultado').style.display='none'" style="background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text-muted); font-weight: 700;">✕</button>
+      </div>
+      <div id="consulta-res-conteudo" style="overflow-x: auto; overflow-y: auto; flex: 1;"></div>
     </div>
   </div>
 
@@ -1591,6 +1622,11 @@ function buscarUfPorTexto() {
     function abrirToolboxUf(sigla, nomeEstado, idPlanilhaProd) {
       toolboxContextoAtual = { sigla, nome: nomeEstado, idPlanilha: idPlanilhaProd };
       document.getElementById("toolbox-titulo").innerText = `🛠️ Toolbox: ${nomeEstado} (${sigla})`;
+
+      // 🎯 INSERIR ESTAS 3 LINHAS AQUI: Limpa textos anteriores e reativa ambos os campos
+      document.getElementById("input-consulta-fornecimento").value = "";
+      document.getElementById("input-consulta-romaneio").value = "";
+      gerenciarCamposConsulta();
       
       const terminal = document.getElementById("toolbox-terminal");
       terminal.innerHTML = `[${new Date().toLocaleTimeString()}] 🎯 Alvo selecionado: <b>${sigla}</b> (ID: ${idPlanilhaProd})<br>` +
@@ -1672,7 +1708,146 @@ function buscarUfPorTexto() {
         });
     }
 
-    
+    // =========================================================================
+    // 🔎 ENGINE DE CONSULTA: FORNECIMENTO OU ROMANEIO NA PLANILHA CONF (COL D)
+    // =========================================================================
+    function executarConsultaToolbox() {
+      const inputForn = document.getElementById("input-consulta-fornecimento").value.trim();
+      const inputRom  = document.getElementById("input-consulta-romaneio").value.trim();
+
+      // 1. Bloqueia se ambos estiverem preenchidos
+      if (inputForn !== "" && inputRom !== "") {
+        logToolbox("⚠️ [BLOQUEADO] Preencha apenas UM campo por vez: 'Fornecimento' OU 'Romaneio'.", "warn");
+        alert("Preencha apenas um campo: Fornecimento OU Romaneio.");
+        return;
+      }
+
+      // Bloqueia se ambos estiverem vazios
+      if (inputForn === "" && inputRom === "") {
+        logToolbox("⚠️ [BLOQUEADO] Informe um Fornecimento ou um Romaneio para pesquisar.", "warn");
+        return;
+      }
+
+      const ufObj = cacheDadosEcosistema.find(u => u.sigla === toolboxContextoAtual.sigla);
+      const idConf = ufObj ? ufObj.id_planilha_conf : "";
+
+      if (!idConf) {
+        logToolbox(`❌ [ERRO] ID_CONF (Coluna D) não encontrado para ${toolboxContextoAtual.sigla}.`, "err");
+        return;
+      }
+
+      const botoes = document.querySelectorAll(".btn-tool-exec");
+      botoes.forEach(b => { b.disabled = true; b.style.opacity = "0.5"; b.style.cursor = "not-allowed"; });
+
+      const termoLog = inputForn ? `Fornecimento "${inputForn}"` : `Romaneio "${inputRom}"`;
+      logToolbox(`🔎 Buscando ${termoLog} na planilha CONF de <b>${toolboxContextoAtual.sigla}</b>...`, "info");
+
+      const urlReq = `${WEB_APP_URL}?action=consultarCargaUf&id_conf=${encodeURIComponent(idConf)}&fornecimento=${encodeURIComponent(inputForn)}&romaneio=${encodeURIComponent(inputRom)}&_cb=${Date.now()}`;
+
+      fetch(urlReq, { method: "GET", mode: "cors", redirect: "follow" })
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then(resp => {
+          if (!resp.success) {
+            logToolbox(`❌ [FALHA] ${resp.error}`, "err");
+            return;
+          }
+
+          if (resp.total === 0) {
+            logToolbox(`ℹ️ Nenhum registro encontrado nas abas DETALHADO ou PENDENTES para ${termoLog}.`, "warn");
+            return;
+          }
+
+          logToolbox(`✅ ${resp.total} registro(s) localizado(s) em <b>${resp.tempo || "0.5s"}</b> na aba <b>${resp.aba}</b> (${resp.criterio}).`, "normal");
+          abrirModalResultadoConsulta(toolboxContextoAtual.sigla, resp);
+        })
+        .catch(err => {
+          logToolbox(`🚨 [ERRO DE REDE] ${err.message || err}`, "err");
+        })
+        .finally(() => {
+          botoes.forEach(b => { b.disabled = false; b.style.opacity = "1"; b.style.cursor = "pointer"; });
+        });
+    }
+
+    function abrirModalResultadoConsulta(siglaUf, resp) {
+      document.getElementById("consulta-res-titulo").innerText = `📋 Consulta Operacional — ${siglaUf}`;
+      document.getElementById("consulta-res-subtitulo").innerHTML = 
+        `Aba: <span style="color:var(--purple-neon);">${resp.aba}</span> &nbsp;|&nbsp; Critério: <b>${resp.criterio}</b> &nbsp;|&nbsp; Registros: <b>${resp.total}</b>`;
+
+      let htmlTabela = `
+        <table style="width:100%; border-collapse:collapse; font-size:0.8rem; text-align:left; white-space:nowrap;">
+          <thead>
+            <tr style="border-bottom:2px solid rgba(0,0,0,0.08); color:var(--purple-neon); font-weight:700; background:#F8F8FA;">
+              <th style="padding:0.55rem 0.5rem;">ROMANEIO (A)</th>
+              <th style="padding:0.55rem 0.5rem;">OV (B)</th>
+              <th style="padding:0.55rem 0.5rem;">FORNEC_CROSS (C)</th>
+              <th style="padding:0.55rem 0.5rem;">FORNEC_LAST (E)</th>
+              <th style="padding:0.55rem 0.5rem; text-align:center;">VOLUMES (G)</th>
+              <th style="padding:0.55rem 0.5rem;">OPERADOR (H)</th>
+              <th style="padding:0.55rem 0.5rem;">LIBERAÇÃO DE CARGA (I)</th>
+              <th style="padding:0.55rem 0.5rem;">DATA CONFERÊNCIA (M)</th>
+              <th style="padding:0.55rem 0.5rem;">DATA OPERADOR (N)</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      resp.dados.forEach(item => {
+        htmlTabela += `
+          <tr style="border-bottom:1px solid rgba(0,0,0,0.05); font-weight:500;">
+            <td style="padding:0.5rem; font-weight:700; color:#000;">${item.romaneio}</td>
+            <td style="padding:0.5rem;">${item.ov}</td>
+            <td style="padding:0.5rem; font-family:monospace;">${item.fornec_cross}</td>
+            <td style="padding:0.5rem; font-family:monospace;">${item.fornec_last}</td>
+            <td style="padding:0.5rem; text-align:center; font-weight:700; color:var(--purple-neon);">${item.volumes}</td>
+            <td style="padding:0.5rem;">${item.operador}</td>
+            <td style="padding:0.5rem;">${item.liberacao}</td>
+            <td style="padding:0.5rem; color:var(--text-muted);">${item.data_conf}</td>
+            <td style="padding:0.5rem; color:var(--text-muted);">${item.data_operador}</td>
+          </tr>
+        `;
+      });
+
+      htmlTabela += `</tbody></table>`;
+      document.getElementById("consulta-res-conteudo").innerHTML = htmlTabela;
+      document.getElementById("modal-consulta-resultado").style.display = "flex";
+    }
+
+	    // 🔒 TRAVA VISUAL MÚTUA: Desabilita o campo vizinho enquanto o usuário digita
+    function gerenciarCamposConsulta() {
+      const elForn = document.getElementById("input-consulta-fornecimento");
+      const elRom  = document.getElementById("input-consulta-romaneio");
+
+      const temForn = elForn.value.trim() !== "";
+      const temRom  = elRom.value.trim() !== "";
+
+      if (temForn) {
+        elRom.disabled = true;
+        elRom.style.background = "#E5E5EA";
+        elRom.style.cursor = "not-allowed";
+        elRom.style.opacity = "0.6";
+      } else {
+        elRom.disabled = false;
+        elRom.style.background = "#FFFFFF";
+        elRom.style.cursor = "text";
+        elRom.style.opacity = "1";
+      }
+
+      if (temRom) {
+        elForn.disabled = true;
+        elForn.style.background = "#E5E5EA";
+        elForn.style.cursor = "not-allowed";
+        elForn.style.opacity = "0.6";
+      } else {
+        elForn.disabled = false;
+        elForn.style.background = "#FFFFFF";
+        elForn.style.cursor = "text";
+        elForn.style.opacity = "1";
+      }
+    }
+
   </script>
 </body>
 </html>
