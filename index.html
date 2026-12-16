@@ -373,7 +373,119 @@
       justify-content: space-between;
     }
 
-    
+
+    /* =========================================================================
+       📱 OTIMIZAÇÃO RESPONSIVA MOBILE (TELAS ATÉ 768px)
+       ========================================================================= */
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem 0.75rem;
+      }
+
+      /* Cabeçalho empilhado e botão em largura total para toque fácil */
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+      }
+
+      header h1 {
+        font-size: 1.35rem;
+        text-align: center;
+      }
+
+      .btn-global {
+        width: 100%;
+        padding: 0.85rem;
+        font-size: 0.95rem;
+      }
+
+      /* 2 KPIs por linha no celular (evita rolagem infinita antes dos estados) */
+      .kpi-row {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.65rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .kpi-card {
+        padding: 0.9rem 0.75rem;
+      }
+
+      .kpi-card h2 {
+        font-size: 1.65rem;
+      }
+
+      /* Filtros em pílulas com toque confortável */
+      .filter-row {
+        gap: 0.45rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .btn-filter {
+        padding: 0.45rem 0.85rem;
+        font-size: 0.78rem;
+      }
+
+      /* Cards de UF ocupam 100% da largura sem estourar */
+      .uf-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .uf-card {
+        padding: 1.15rem;
+      }
+
+      /* Modais adaptados à altura e largura da tela do celular */
+      .modal-box {
+        width: 95vw !important;
+        max-width: 95vw !important;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 1.25rem 1rem;
+        border-radius: 12px;
+      }
+
+      .modal-box h3 {
+        font-size: 1.05rem;
+      }
+
+      /* Ajuste interno da Toolbox: botões em 1 ou 2 colunas no mobile */
+      #modal-toolbox-uf .btn-tool-exec {
+        padding: 0.75rem 0.5rem !important;
+        font-size: 0.78rem !important;
+      }
+
+      /* Evita zoom automático do iOS ao tocar nos inputs (font-size >= 16px) */
+      #input-consulta-fornecimento,
+      #input-consulta-romaneio,
+      input[type="text"] {
+        font-size: 16px !important;
+        padding: 0.65rem !important;
+      }
+
+      /* Pílulas dentro dos modais de detalhe em 2 colunas compactas */
+      .modal-kpi-container {
+        padding: 0.65rem;
+        gap: 0.5rem;
+      }
+
+      .modal-kpi-pill {
+        min-width: calc(50% - 0.25rem);
+        flex: 1;
+      }
+
+	   .consulta-grid-mobile {
+	     grid-template-columns: 1fr 1fr !important;
+	   }
+    }
+
+
+
+
+	  
   </style>
 
   
@@ -519,7 +631,7 @@
       <!-- SESSÃO 3: CONSULTAS -->
       <div style="margin-bottom: 1.25rem; background: #F8F8FA; padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(0,0,0,0.05);">
         <div style="font-size: 0.75rem; font-weight: 700; color: #1565C0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">🔎 Sessão 4 — Consultas (Banco Painel)</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 0.5rem; align-items: end;">
+         <div class="consulta-grid-mobile" style="display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 0.5rem; align-items: end;">
           <div>
             <label style="display: block; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.2rem;">Fornecimento</label>
             <input type="text" id="input-consulta-fornecimento" oninput="gerenciarCamposConsulta()" placeholder="Ex: 80123456" style="width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #D1D1D6; border-radius: 6px; font-size: 0.82rem; outline: none; transition: all 0.2s ease;">
