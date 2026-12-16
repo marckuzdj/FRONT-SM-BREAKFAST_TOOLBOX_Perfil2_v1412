@@ -518,7 +518,7 @@
 
       <!-- SESSÃO 3: CONSULTAS -->
       <div style="margin-bottom: 1.25rem; background: #F8F8FA; padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(0,0,0,0.05);">
-        <div style="font-size: 0.75rem; font-weight: 700; color: #1565C0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">🔎 Sessão 3 — Consultas (Planilha Conf)</div>
+        <div style="font-size: 0.75rem; font-weight: 700; color: #1565C0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">🔎 Sessão 4 — Consultas (Banco Painel)</div>
         <div style="display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 0.5rem; align-items: end;">
           <div>
             <label style="display: block; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.2rem;">Fornecimento</label>
@@ -1784,12 +1784,14 @@ function buscarUfPorTexto() {
 
       document.getElementById("consulta-res-titulo").innerHTML = `📋 Consulta Operacional — ${siglaUf} ${badgeStatus}`;
       document.getElementById("consulta-res-subtitulo").innerHTML = 
-        `Tabela: <span style="color:var(--purple-neon);">${resp.aba}</span> &nbsp;|&nbsp; Critério: <b>${resp.criterio}</b> &nbsp;|&nbsp; Registros: <b>${resp.total}</b>`;
+        `Aba: <span style="color:var(--purple-neon);">${resp.aba}</span> &nbsp;|&nbsp; Critério: <b>${resp.criterio}</b> &nbsp;|&nbsp; Total de Linhas no Romaneio: <b>${resp.total}</b>`;
+
+      const termoHighlight = (resp.fornecimentoBuscado || "").toString().trim().toUpperCase();
 
       let htmlTabela = `
         <table style="width:100%; border-collapse:collapse; font-size:0.8rem; text-align:left; white-space:nowrap;">
           <thead>
-            <tr style="border-bottom:2px solid rgba(0,0,0,0.08); color:var(--purple-neon); font-weight:700; background:#F8F8FA;">
+            <tr style="border-bottom:2px solid rgba(0,0,0,0.08); color:var(--purple-neon); font-weight:700; background:#F8F8FA; position: sticky; top: 0; z-index: 2;">
               <th style="padding:0.55rem 0.5rem;">ROMANEIO (A)</th>
               <th style="padding:0.55rem 0.5rem;">OV (B)</th>
               <th style="padding:0.55rem 0.5rem;">FORNEC_CROSS (C)</th>
@@ -1805,12 +1807,29 @@ function buscarUfPorTexto() {
       `;
 
       resp.dados.forEach(item => {
+        const matchCross = termoHighlight !== "" && item.fornec_cross.toString().trim().toUpperCase() === termoHighlight;
+        const matchLast  = termoHighlight !== "" && item.fornec_last.toString().trim().toUpperCase() === termoHighlight;
+        const linhaDestacada = matchCross || matchLast;
+
+        const classeDestaque = linhaDestacada ? 'class="linha-destaque-fornecedor"' : '';
+        const estiloLinha = linhaDestacada 
+          ? "background-color: #FFF8E1; border-bottom: 1px solid #FFE082; border-left: 4px solid #F57C00; font-weight: 600;" 
+          : "border-bottom: 1px solid rgba(0,0,0,0.05); font-weight: 500;";
+
+        const htmlCross = matchCross 
+          ? `<span style="background: #FFD600; color: #000; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,0.15);">🎯 ${item.fornec_cross}</span>` 
+          : item.fornec_cross;
+
+        const htmlLast = matchLast 
+          ? `<span style="background: #FFD600; color: #000; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,0.15);">🎯 ${item.fornec_last}</span>` 
+          : item.fornec_last;
+
         htmlTabela += `
-          <tr style="border-bottom:1px solid rgba(0,0,0,0.05); font-weight:500;">
+          <tr ${classeDestaque} style="${estiloLinha}">
             <td style="padding:0.5rem; font-weight:700; color:#000;">${item.romaneio}</td>
             <td style="padding:0.5rem;">${item.ov}</td>
-            <td style="padding:0.5rem; font-family:monospace;">${item.fornec_cross}</td>
-            <td style="padding:0.5rem; font-family:monospace;">${item.fornec_last}</td>
+            <td style="padding:0.5rem; font-family:monospace;">${htmlCross}</td>
+            <td style="padding:0.5rem; font-family:monospace;">${htmlLast}</td>
             <td style="padding:0.5rem; text-align:center; font-weight:700; color:var(--purple-neon);">${item.volumes}</td>
             <td style="padding:0.5rem;">${item.operador}</td>
             <td style="padding:0.5rem;">${item.liberacao}</td>
@@ -1821,9 +1840,21 @@ function buscarUfPorTexto() {
       });
 
       htmlTabela += `</tbody></table>`;
-      document.getElementById("consulta-res-conteudo").innerHTML = htmlTabela;
+      
+      const containerConteudo = document.getElementById("consulta-res-conteudo");
+      containerConteudo.innerHTML = htmlTabela;
       document.getElementById("modal-consulta-resultado").style.display = "flex";
+
+      // 🎯 AUTO-SCROLL SUAVE: Centraliza a primeira linha destacada assim que o modal renderiza
+      setTimeout(() => {
+        const primeiraLinhaAlvo = containerConteudo.querySelector(".linha-destaque-fornecedor");
+        if (primeiraLinhaAlvo) {
+          primeiraLinhaAlvo.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 100);
     }
+
+
 
 	    // 🔒 TRAVA VISUAL MÚTUA: Desabilita o campo vizinho enquanto o usuário digita
     function gerenciarCamposConsulta() {
