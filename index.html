@@ -2,8 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel de Controle Híbrido | Diagnóstico UF (White Mode)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#8A05BE">
+  <title>Painel de Controle | Central SM</title>
   <link href="https://googleapis.com" rel="stylesheet">
   
   <style>
@@ -417,13 +420,23 @@
         font-size: 1.65rem;
       }
 
-      /* Filtros em pílulas com toque confortável */
+      /* Filtros em pílulas com carrossel horizontal deslizável no mobile */
       .filter-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
         gap: 0.45rem;
         margin-bottom: 1.25rem;
+        padding-bottom: 0.4rem;
+        scrollbar-width: none; /* Oculta barra no Firefox */
+      }
+
+      .filter-row::-webkit-scrollbar {
+        display: none; /* Oculta barra no Chrome/Safari */
       }
 
       .btn-filter {
+        flex-shrink: 0;
         padding: 0.45rem 0.85rem;
         font-size: 0.78rem;
       }
@@ -653,7 +666,10 @@
       <!-- TERMINAL VISUAL DE LOGS DA TOOLBOX -->
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
         <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">🖥️ CONSOLE DE EXECUÇÃO EM TEMPO REAL</span>
-        <button onclick="limparTerminalToolbox()" style="background: none; border: none; font-size: 0.72rem; color: var(--purple-neon); cursor: pointer; font-weight: 600;">Limpar Console</button>
+        <div style="display: flex; gap: 0.75rem;">
+		  <button onclick="copiarTerminalToolbox()" style="background: none; border: none; font-size: 0.72rem; color: #00897B; cursor: pointer; font-weight: 700;">📋 Copiar</button>
+		  <button onclick="limparTerminalToolbox()" style="background: none; border: none; font-size: 0.72rem; color: var(--purple-neon); cursor: pointer; font-weight: 600;">Limpar Console</button>
+		</div>
       </div>
       <div id="toolbox-terminal" class="terminal-box" style="height: 250px; margin-bottom: 0;">
         Aguardando seleção de ferramenta...
@@ -708,6 +724,8 @@
 
     
   <script>
+
+	// window.console.log = function() {};
 
     const MAPA_WEBAPPS_UF = {
 		    //"AL": "https://script.google.com/macros/s/AKfycbwm8L_GSbZFY6xU4ULUff6rjoxor6A2FbeYOepkfcOZkoXnaKsUXKHoDHc9yvXnYxBt/exec",
@@ -2204,6 +2222,13 @@ function buscarUfPorTexto() {
           botoes.forEach(b => { b.disabled = false; b.style.opacity = "1"; b.style.cursor = "pointer"; });
         });
     }
+
+	function copiarTerminalToolbox() {
+	  const texto = document.getElementById("toolbox-terminal").innerText;
+	  navigator.clipboard.writeText(texto).then(() => {
+	    logToolbox("📋 Logs copiados para a área de transferência!", "sys");
+	  });
+	}
 
 
 	  
