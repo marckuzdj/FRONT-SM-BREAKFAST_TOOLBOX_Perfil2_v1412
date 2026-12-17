@@ -690,7 +690,7 @@
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem;">
         <div>
           <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.3rem;">Romaneio(s)</label>
-          <textarea id="input-expurgo-romaneios" oninput="gerenciarCamposExpurgo()" rows="5" placeholder="Em breve..." style="width: 100%; padding: 0.6rem; border: 1px solid #D1D1D6; border-radius: 8px; font-size: 0.82rem; font-family: monospace; resize: vertical; outline: none;"></textarea>
+          <textarea id="input-expurgo-romaneios" oninput="gerenciarCamposExpurgo()" rows="5" placeholder="Ex:&#10;10741&#10;10742" style="width: 100%; padding: 0.6rem; border: 1px solid #D1D1D6; border-radius: 8px; font-size: 0.82rem; font-family: monospace; resize: vertical; outline: none;"></textarea>
         </div>
         <div>
           <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.3rem;">Fornecimento(s) (Last Mile)</label>
@@ -2144,12 +2144,7 @@ function buscarUfPorTexto() {
       }
 
       if (!valForn && !valRom) {
-        alert("Informe ao menos um Fornecimento (Last Mile) para expurgar.");
-        return;
-      }
-
-      if (valRom && !valForn) {
-        alert("O expurgo por Romaneio será ativado na próxima etapa. Use Fornecimento(s) por enquanto.");
+        alert("Informe ao menos um Romaneio ou Fornecimento (Last Mile) para expurgar.");
         return;
       }
 
@@ -2162,19 +2157,23 @@ function buscarUfPorTexto() {
         return;
       }
 
-      if (!confirm(`⚠️ ATENÇÃO: Confirma o expurgo definitivo dos fornecimentos informados no backlog de ${toolboxContextoAtual.sigla}?`)) {
+      const tipoAlvo = valRom ? "ROMANEIO(S)" : "FORNECIMENTO(S)";
+      if (!confirm(`⚠️ ATENÇÃO: Confirma o expurgo definitivo dos ${tipoAlvo} informados no backlog de ${toolboxContextoAtual.sigla}?`)) {
         return;
       }
 
-      // Fecha o modal de input e acompanha todo o processo detalhado no Terminal da Toolbox
       document.getElementById("modal-expurgo-backlog").style.display = "none";
 
       const botoes = document.querySelectorAll(".btn-tool-exec");
       botoes.forEach(b => { b.disabled = true; b.style.opacity = "0.5"; b.style.cursor = "not-allowed"; });
 
-      logToolbox(`🗑️ Iniciando Expurgo Cirúrgico em <b>${toolboxContextoAtual.sigla}</b>...`, "info");
+      logToolbox(`🗑️ Iniciando Expurgo Cirúrgico (${tipoAlvo}) em <b>${toolboxContextoAtual.sigla}</b>...`, "info");
 
-      const urlReq = `${WEB_APP_URL}?action=expurgarBacklogUf&id_prod=${encodeURIComponent(idProd)}&id_conf=${encodeURIComponent(idConf)}&fornecimentos=${encodeURIComponent(valForn)}&_cb=${Date.now()}`;
+      const paramQuery = valRom 
+        ? `romaneios=${encodeURIComponent(valRom)}` 
+        : `fornecimentos=${encodeURIComponent(valForn)}`;
+
+      const urlReq = `${WEB_APP_URL}?action=expurgarBacklogUf&id_prod=${encodeURIComponent(idProd)}&id_conf=${encodeURIComponent(idConf)}&${paramQuery}&_cb=${Date.now()}`;
 
       fetch(urlReq, { method: "GET", mode: "cors", redirect: "follow" })
         .then(res => {
@@ -2205,6 +2204,7 @@ function buscarUfPorTexto() {
           botoes.forEach(b => { b.disabled = false; b.style.opacity = "1"; b.style.cursor = "pointer"; });
         });
     }
+
 
 	  
   </script>
