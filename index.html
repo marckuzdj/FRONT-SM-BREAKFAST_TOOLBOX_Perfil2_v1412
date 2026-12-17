@@ -621,15 +621,15 @@
 
       <!-- SESSÃO 3: DIAGNÓSTICOS (OPERAÇÃO) -->
       <div style="margin-bottom: 1.25rem;">
-        <div style="font-size: 0.75rem; font-weight: 700; color: #00897B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem;">🔍 Sessão 3 — Diagnósticos (Operação)</div>
+        <div style="font-size: 0.75rem; font-weight: 700; color: #00897B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem;">🔍 Sessão 3 — Diagnósticos/Métricas/Correções (Operação)</div>
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
           <button class="btn-action-sm btn-tool-exec" onclick="dispararComandoToolbox('verificarROMANEIOSxABAS', 'Auditar Romaneios x Abas')" style="padding: 0.65rem; font-weight: 600; background: #E0F2F1; color: #00695C;">📋 Auditar Romaneios x Abas</button>
           <button class="btn-action-sm btn-tool-exec" onclick="dispararComandoToolbox('AUDITARxABASxROMANEIOS', 'Auditar Abas x Romaneios')" style="padding: 0.65rem; font-weight: 600; background: #E0F2F1; color: #00695C;">🗂️ Auditar Abas x Romaneios</button>
-          <button class="btn-action-sm btn-tool-exec" onclick="dispararDiagnosticoCentral('AuditarMediaPedidosCSVPorUF', 'Média Pedidos / CSV')" style="padding: 0.65rem; font-weight: 600; background: #E8F5E9; color: #2E7D32;">📊 Média Pedidos / ROM x CSV</button>
+          <button class="btn-action-sm btn-tool-exec" onclick="dispararDiagnosticoCentral('AuditarMediaPedidosCSVPorUF', 'Média Pedidos / CSV')" style="padding: 0.65rem; font-weight: 600; background: #E8F5E9; color: #2E7D32;">📊 Média Pedidos / CSV</button>
           <button class="btn-action-sm btn-tool-exec" onclick="dispararDiagnosticoCentral('monitorarLimiteCelulasDestino', 'Monitorar Limite 10M Células')" style="padding: 0.65rem; font-weight: 600; background: #E8F5E9; color: #2E7D32;">💾 Monitorar Limite 10M</button>
+          <button class="btn-action-sm btn-tool-exec" onclick="dispararComandoToolbox('contingenciaReconstruirBasesFaltantes', 'Reconstruir Bases Faltantes')" style="grid-column: 1 / -1; padding: 0.65rem; font-weight: 700; background: #E0F7FA; color: #006064; border: 1px solid rgba(0, 131, 143, 0.2);">🛠️ Reconstruir Abas (Auto-Cura)</button>
         </div>
       </div>
-
 
       <!-- SESSÃO 3: CONSULTAS -->
       <div style="margin-bottom: 1.25rem; background: #F8F8FA; padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(0,0,0,0.05);">
